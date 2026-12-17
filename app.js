@@ -44,6 +44,12 @@ class Fallo extends Error {
 
 async function pedir(accion = 'leer', cuerpo = {}, clave = claveActual()) {
   const mio = ++turno;
+  const r = await consultar(accion, cuerpo, clave);
+  if (mio === turno) { datos = r; claveDeDatos = clave; }
+  return r;
+}
+
+async function consultar(accion, cuerpo, clave) {
   const { url, llave } = window.DARDATI;
   let res;
   try {
@@ -57,9 +63,7 @@ async function pedir(accion = 'leer', cuerpo = {}, clave = claveActual()) {
     const err = await res.json().catch(() => null);
     throw new Fallo(err && err.code === '28000' ? 'acceso' : 'otro');
   }
-  const r = await res.json();
-  if (mio === turno) { datos = r; claveDeDatos = clave; }
-  return r;
+  return res.json();
 }
 
 /* Hace un cambio en el servidor. Devuelve true si se guardó; si no, lo avisa. */
@@ -191,6 +195,48 @@ function avisar(texto, accion) {
 
 function ir(ruta) {
   if (location.hash === ruta) pintar(); else location.hash = ruta;
+}
+
+/* Para borrar hay que mantener apretado dos segundos: ni un toque ni dos seguidos borran nada. */
+function pedirBorrado(lugar, pregunta, borrar) {
+  sucio = true; // que el refresco automático no cierre la pregunta
+  lugar.innerHTML = `
+    <div class="confirmar">
+      <p>${esc(pregunta)}</p>
+      <button type="button" class="boton principal ancho" data-no>No, dejarla</button>
+      <button type="button" class="boton mantener ancho" data-si>Mantené apretado para borrar</button>
+      <p class="ayuda-borrar" role="status"></p>
+    </div>`;
+  lugar.querySelector('[data-no]').onclick = pintar;
+
+  const si = lugar.querySelector('[data-si]');
+  const ayuda = lugar.querySelector('.ayuda-borrar');
+  let reloj = null;
+  const apretar = () => {
+    if (reloj || si.disabled) return;
+    ayuda.textContent = '';
+    si.classList.add('apretando');
+    reloj = setTimeout(() => {
+      reloj = null;
+      si.classList.remove('apretando');
+      borrar(si);
+    }, 2000);
+  };
+  const soltar = () => {
+    if (!reloj) return;
+    clearTimeout(reloj);
+    reloj = null;
+    si.classList.remove('apretando');
+    ayuda.textContent = 'No la borramos. Para borrarla, dejá apretado hasta que se llene el botón.';
+  };
+  si.addEventListener('pointerdown', e => { if (e.button === 0) apretar(); });
+  ['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup'].forEach(t => si.addEventListener(t, soltar));
+  si.addEventListener('keydown', e => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.repeat) apretar();
+  });
+  si.addEventListener('contextmenu', e => e.preventDefault());
 }
 
 /* ---------------- prioridad ---------------- */
@@ -729,7 +775,7 @@ function pantallaPropuesta(id) {
       <h1>${esc(p.titulo)}</h1>
       ${p.tema ? `<p class="origen">${esc(p.tema)}</p>` : ''}
       ${htmlReceta(p)}
-      <div class="acciones">
+      <div class="acciones" id="acciones">
         ${v2 && carrito.leer().includes(p.id)
           ? '<a class="boton principal ancho" href="#elegir">Ya lo tildaste. Ir a elegir</a>'
           : '<button class="boton principal ancho" id="quiero">Lo quiero grabar</button>'}
@@ -751,14 +797,24 @@ function pantallaPropuesta(id) {
     ir('#mis-ideas');
     setTimeout(() => avisar('Buenísimo, lo sumamos a tus ideas.'), 60);
   };
-  document.getElementById('no').onclick = async e => {
-    if (!await accionar('descartar', { id: p.id }, e.currentTarget)) return;
-    carrito.poner(p.id, false);
-    ir(atras);
-    setTimeout(() => avisar('Lo sacamos de la lista.', {
-      texto: 'Deshacer',
-      hacer: async () => { if (await accionar('restaurar', { id: p.id })) pintar(); }
-    }), 60);
+  document.getElementById('no').onclick = () => {
+    sucio = true;
+    document.getElementById('acciones').innerHTML = `
+      <div class="confirmar">
+        <p>¿Seguro? Este video se va de tu lista.</p>
+        <button type="button" class="boton principal ancho" id="no-sacar">No, dejarlo</button>
+        <button type="button" class="texto-boton" id="si-sacar">Sí, no es para mí</button>
+      </div>`;
+    document.getElementById('no-sacar').onclick = pintar;
+    document.getElementById('si-sacar').onclick = async e => {
+      if (!await accionar('descartar', { id: p.id }, e.currentTarget)) return;
+      carrito.poner(p.id, false);
+      ir(atras);
+      setTimeout(() => avisar('Lo sacamos de la lista.', {
+        texto: 'Deshacer',
+        hacer: async () => { if (await accionar('restaurar', { id: p.id })) pintar(); }
+      }), 60);
+    };
   };
 }
 
@@ -848,21 +904,10 @@ function pantallaIdea(id) {
     });
   });
 
-  document.getElementById('borrar').onclick = () => {
-    sucio = true; // que el refresco automático no cierre la pregunta
-    document.getElementById('acciones').innerHTML = `
-      <div class="confirmar">
-        <p>¿Seguro que la querés borrar?</p>
-        <div class="fila">
-          <button class="boton segundo" id="no-borrar">No, dejarla</button>
-          <button class="boton borrar" id="si-borrar">Sí, borrar</button>
-        </div>
-      </div>`;
-    document.getElementById('no-borrar').onclick = pintar;
-    document.getElementById('si-borrar').onclick = async e => {
-      if (await accionar('borrar_idea', { id: i.id }, e.currentTarget)) ir('#mis-ideas');
-    };
-  };
+  document.getElementById('borrar').onclick = () =>
+    pedirBorrado(document.getElementById('acciones'), '¿Seguro que la querés borrar?', async b => {
+      if (await accionar('borrar_idea', { id: i.id }, b)) ir('#mis-ideas');
+    });
 }
 
 function pantallaEditar(i) {
@@ -993,8 +1038,8 @@ function fichaIdea(i) {
       <label>Cómo lo pensamos <small>Un paso por renglón. Tres alcanzan.</small>
         <textarea class="campo alto" name="pasos">${esc((r.pasos || []).join('\n'))}</textarea>
       </label>
-      <label>Cuánto dura <small>Por ejemplo: 30 segundos</small>
-        <input class="campo" name="dura" value="${esc(r.dura)}">
+      <label>Cuánto dura <small>Opcional. Si lo dejás vacío, no se muestra.</small>
+        <input class="campo" name="dura" value="${esc(r.dura)}" placeholder="30 segundos">
       </label>
       <label>Texto para cuando lo publique <small>Opcional</small>
         <textarea class="campo" name="posteo">${esc(r.posteo)}</textarea>
@@ -1035,7 +1080,9 @@ function fichaPropuesta(p) {
       <label>Cómo lo pensamos <small>Un paso por renglón. Tres alcanzan.</small>
         <textarea class="campo alto" name="pasos">${esc((p.pasos || []).join('\n'))}</textarea>
       </label>
-      <label>Cuánto dura <input class="campo" name="dura" value="${esc(p.dura)}" placeholder="30 segundos"></label>
+      <label>Cuánto dura <small>Opcional. Si lo dejás vacío, no se muestra.</small>
+        <input class="campo" name="dura" value="${esc(p.dura)}" placeholder="30 segundos">
+      </label>
       <p class="error" id="ficha-error" role="alert" hidden></p>
       <div class="botones">
         ${p.visible
@@ -1147,23 +1194,11 @@ function pantallaEquipo(seleccion) {
   const preguntarBorrar = (botonId, pregunta, accion, id) => {
     const b = document.getElementById(botonId);
     if (!b) return;
-    b.onclick = () => {
-      sucio = true;
-      document.getElementById('acciones').innerHTML = `
-        <div class="confirmar">
-          <p>${pregunta}</p>
-          <div class="fila">
-            <button class="boton segundo" id="no-borrar">No, dejarla</button>
-            <button class="boton borrar" id="si-borrar">Sí, borrar</button>
-          </div>
-        </div>`;
-      document.getElementById('no-borrar').onclick = pintar;
-      document.getElementById('si-borrar').onclick = async e => {
-        if (!await accionar(accion, { id }, e.currentTarget)) return;
-        ir('#equipo');
-        setTimeout(() => avisar('Borrada.'), 60);
-      };
-    };
+    b.onclick = () => pedirBorrado(document.getElementById('acciones'), pregunta, async si => {
+      if (!await accionar(accion, { id }, si)) return;
+      ir('#equipo');
+      setTimeout(() => avisar('Borrada.'), 60);
+    });
   };
   if (idea) preguntarBorrar('borrar-idea', '¿Seguro que la quieren borrar? También le desaparece a Marilina.', 'borrar_idea', idea.id);
   if (propuesta) preguntarBorrar('borrar-propuesta', '¿Seguro que la quieren borrar? No se puede deshacer.', 'borrar_propuesta', propuesta.id);
@@ -1234,6 +1269,43 @@ function pantallaEquipo(seleccion) {
   }
 }
 
+/* ---------------- resumen para los avisos ----------------
+   /#avisos=<clave> junta en una sola página lo que espera respuesta, sin ningún botón.
+   Es lo que lee Duet para avisarle al equipo. No guarda la clave en el navegador. */
+async function pantallaAvisos(clave) {
+  $barra.hidden = true;
+  const mostrar = html => { $vista.innerHTML = `<div class="avisos">${html}</div>`; };
+  mostrar('<p role="status">Cargando…</p>');
+  let r;
+  try { r = await consultar('leer', {}, clave); }
+  catch (e) { return mostrar('<h1>No se pudo revisar</h1><p>La página no respondió o el link ya no sirve.</p>'); }
+
+  const cuando = t => new Intl.DateTimeFormat('es-AR', {
+    day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false,
+    timeZone: 'America/Argentina/Cordoba'
+  }).format(new Date(t));
+  const nombre = x => { const t = tituloDe(x).replace(/\s+/g, ' ').trim(); return t.length > 90 ? t.slice(0, 88).trimEnd() + '…' : t; };
+
+  const nuevas = r.ideas.filter(i => i.estado === 'nueva').map(i =>
+    `<li><b>${PRIORIDADES[prioridadDe(i)].nombre}</b> · ${esc(cuando(i.creada))}<br>${esc(i.texto)}${i.link ? `<br>Video de referencia: ${esc(i.link)}` : ''}</li>`);
+  const videos = [...r.ideas, ...r.propuestas.filter(p => p.visible && !r.ideas.some(i => i.propuesta === p.id))];
+  const sinContestar = videos.flatMap(x => {
+    const ids = esPropuesta(x) ? [x.id] : hilosDe(x);
+    const hilo = (r.comentarios || []).filter(c => ids.includes(c.sobre));
+    const desde = hilo.map(c => c.autor).lastIndexOf('equipo') + 1;
+    return hilo.slice(desde).map(c => `<li><b>${esc(nombre(x))}</b> · ${esc(cuando(c.fecha))}<br>${esc(c.texto)}</li>`);
+  });
+  const elegidas = r.ideas.filter(i => i.estado === 'elegida').map(i => `<li>${esc(nombre(i))}</li>`);
+
+  const bloque = (titulo, filas) => `<h2>${titulo} (${filas.length})</h2>` + (filas.length ? `<ul>${filas.join('')}</ul>` : '<p>Nada.</p>');
+  mostrar(`
+    <h1>Novedades de Marilina</h1>
+    <p>Revisado el ${esc(cuando(Date.now()))}.</p>
+    ${bloque('Ideas nuevas', nuevas)}
+    ${bloque('Comentarios de Marilina sin contestar', sinContestar)}
+    ${bloque('Videos que eligió para grabar', elegidas)}`);
+}
+
 /* ---------------- rutas ---------------- */
 let rutaAnterior = null;
 function pintar() {
@@ -1242,6 +1314,7 @@ function pintar() {
   const ruta = location.hash;
   let [seccion, id] = ruta.replace(/^#/, '').split('/');
 
+  if (seccion.startsWith('avisos=')) return void pantallaAvisos(seccion.slice(7));
   if (seccion.startsWith('entrar=')) {
     const t = seccion.slice(7);
     if (t && t !== enlace) { enlace = t; caja.guardar(K_LINK, t); claveDeDatos = null; }
@@ -1283,7 +1356,7 @@ function ocupado() {
   return enVuelo || dictado || sucio || comentario || escribiendo;
 }
 async function refrescar() {
-  if (document.hidden || ocupado()) return;
+  if (document.hidden || ocupado() || location.hash.startsWith('#avisos=')) return;
   const clave = claveActual();
   if (!clave || clave !== claveDeDatos) return;
   const antes = JSON.stringify(datos);

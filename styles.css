@@ -623,6 +623,33 @@ form.comentar .error { margin-top: 0; }
 .ficha .referencia { margin-top: 10px; font-size: 14px; overflow-wrap: anywhere; }
 .ficha .explica { margin-top: 8px; font-size: 15px; color: var(--suave); }
 
+/* ---------- borrar: hay que mantener apretado ---------- */
+.boton.mantener {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: #fff; color: var(--peligro); border-color: var(--peligro);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.boton.mantener:active { transform: none; }
+.boton.mantener::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: #F6C9C3;
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .2s ease;
+}
+.boton.mantener.apretando::before { transform: scaleX(1); transition: transform 2s linear; }
+.ayuda-borrar { font-size: 13.5px; line-height: 1.4; color: var(--suave); }
+.ayuda-borrar:empty { display: none; }
+
+/* ---------- resumen para los avisos ---------- */
+.avisos { max-width: 620px; margin: 0 auto; padding: 28px 20px 60px; }
+.avisos h1 { font-size: 24px; font-weight: 600; color: var(--bosque); }
+.avisos h2 { font-size: 17px; font-weight: 600; margin: 28px 0 8px; }
+.avisos p { color: var(--suave); margin-top: 6px; }
+.avisos ul { margin: 0; padding-left: 20px; display: grid; gap: 14px; }
+.avisos li { overflow-wrap: anywhere; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  /* el relleno de "mantené apretado" es la única pista de cuánto falta */
+  .boton.mantener.apretando::before { transition: transform 2s linear !important; }
 }
