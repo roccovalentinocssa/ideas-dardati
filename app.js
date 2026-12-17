@@ -137,6 +137,8 @@ function ir(ruta) {
 }
 
 /* ---------------- entrada, espera y errores ---------------- */
+const FIRMA = '<p class="firma">Somos <b>CE.md</b>, Consultores Externos de Marketing Digital.<span>Rocco Chiavassa · Camila Aguilar</span></p>';
+
 function puerta(contenido) {
   $barra.hidden = true;
   $vista.innerHTML = `<div class="puerta"><div class="puerta-caja">${contenido}</div></div>`;
@@ -144,14 +146,15 @@ function puerta(contenido) {
 
 function pantallaSinLink() {
   puerta(`
-    <img src="marilina.jpg" alt="">
+    <img src="perfil.jpg" alt="">
     <h1>Ideas para videos</h1>
     <p>Para entrar, abrí esta página desde el link que te mandamos por WhatsApp.</p>
-    <a class="texto-boton" href="#equipo">Soy del equipo</a>`);
+    <a class="texto-boton" href="#equipo">Soy del equipo</a>
+    ${FIRMA}`);
 }
 
 function pantallaEspera() {
-  puerta(`<img src="marilina.jpg" alt=""><p role="status">Cargando…</p>`);
+  puerta(`<img src="perfil.jpg" alt=""><p role="status">Cargando…</p>`);
 }
 
 function pantallaFallo() {
@@ -227,9 +230,10 @@ function pantallaInicio() {
   $vista.innerHTML = `
   <div class="pantalla">
     <header class="techo">
-      <div class="marca"><img src="marilina.jpg" alt=""><span>Farmacia Dardati</span></div>
+      <div class="marca"><img src="perfil.jpg" alt=""><span>Farmacia Dardati</span></div>
       <h1>Hola, Marilina</h1>
       <p>Contanos qué querés grabar y nosotros te lo convertimos en un video.</p>
+      ${FIRMA}
     </header>
 
     <form class="anotar" id="form-idea" novalidate>
@@ -485,7 +489,7 @@ function pantallaInstagram() {
   <div class="pantalla">
     <header class="techo"><h1>Mi Instagram</h1></header>
     <div class="perfil">
-      <img src="marilina.jpg" alt="Marilina en el mostrador de la farmacia">
+      <img src="perfil.jpg" alt="Logo de Farmacia Dardati Online">
       <h2>Farmacia Dardati</h2>
       <p class="usuario">@farmaciadardati</p>
       <div class="numeros">

@@ -68,6 +68,14 @@ svg.icono { width: 24px; height: 24px; flex: none; fill: none; stroke: currentCo
 .techo h1 { font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
 .techo p { margin-top: 8px; color: #CFE3C8; font-size: 16px; max-width: 34ch; }
 .techo.bajo { padding-bottom: 28px; }
+.techo p.firma {
+  margin-top: 16px; padding-top: 12px; max-width: none;
+  border-top: 1px solid rgb(255 255 255 / .16);
+  font-size: 12.5px; line-height: 1.45;
+}
+.firma b { font-weight: 600; }
+.techo .firma b { color: #fff; }
+.firma span { display: block; }
 
 /* ---------- caja para anotar ---------- */
 .anotar {
@@ -439,6 +447,12 @@ textarea.campo { resize: vertical; min-height: 112px; line-height: 1.45; display
 }
 .puerta-caja h1 { font-size: 23px; font-weight: 600; }
 .puerta-caja p { color: var(--suave); max-width: 32ch; }
+.puerta-caja p.firma {
+  width: 100%; max-width: none; padding-top: 14px;
+  border-top: 1px solid var(--linea);
+  font-size: 12.5px; line-height: 1.45;
+}
+.puerta-caja .firma b { color: var(--bosque); }
 .puerta-caja p.error { color: var(--peligro); margin-top: 0; }
 .puerta-caja form { width: 100%; display: grid; gap: 10px; text-align: left; margin-top: 6px; }
 .puerta-caja form label { font-weight: 500; font-size: 14px; }
