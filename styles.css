@@ -201,12 +201,12 @@ textarea.campo { resize: vertical; min-height: 112px; line-height: 1.45; display
 
 .camino {
   list-style: none; margin: 22px 0 0; padding: 0;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
 }
 .camino li {
   position: relative; text-align: center;
-  font-size: 12.5px; line-height: 1.3; color: var(--suave);
-  padding: 38px 3px 0;
+  font-size: 11.5px; line-height: 1.3; color: var(--suave);
+  padding: 38px 1px 0;
 }
 .camino li::before {
   content: ''; position: absolute; top: 0; left: 50%; translate: -50% 0;
@@ -322,7 +322,7 @@ textarea.campo { resize: vertical; min-height: 112px; line-height: 1.45; display
   left: 50%; translate: -50% 0;
   bottom: 0;
   width: min(520px, 100%);
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(var(--tabs, 3), 1fr);
   background: #fff;
   border-top: 1px solid var(--linea);
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
@@ -456,6 +456,172 @@ textarea.campo { resize: vertical; min-height: 112px; line-height: 1.45; display
 .puerta-caja p.error { color: var(--peligro); margin-top: 0; }
 .puerta-caja form { width: 100%; display: grid; gap: 10px; text-align: left; margin-top: 6px; }
 .puerta-caja form label { font-weight: 500; font-size: 14px; }
+
+/* ---------- editar una idea ---------- */
+.nota-pie { margin-top: 10px; text-align: center; font-size: 13.5px; color: var(--suave); }
+.recibida .titulo { font-weight: 600; font-size: 19px; color: var(--bosque); }
+.recibida .cita {
+  margin-top: 10px; padding: 12px 14px; max-height: 9.5em; overflow-y: auto;
+  background: var(--fondo); border-radius: 14px; font-size: 16px; line-height: 1.45;
+  overflow-wrap: anywhere; white-space: pre-line;
+}
+.recibida .texto { margin-top: 12px; font-size: 15px; color: var(--suave); }
+.recibida .texto b { font-weight: 600; color: var(--texto); }
+.recibida .fila { margin-top: 14px; }
+.recibida .fila .boton { flex: 1; padding: 10px 12px; }
+
+.lo-tuyo {
+  margin-top: 14px; padding: 12px 14px;
+  background: var(--papel); border-radius: 14px;
+  font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line;
+}
+.lo-tuyo b { display: block; font-weight: 500; font-size: 13px; color: var(--suave); margin-bottom: 2px; }
+.tu-idea { margin-top: 18px; display: grid; gap: 8px; }
+.tu-idea p { font-size: 14px; color: var(--suave); text-align: center; }
+form.editar { display: grid; gap: 10px; margin-top: 16px; }
+form.editar textarea.campo { min-height: 190px; }
+form.editar .campo { background: #fff; }
+form.editar .fila { margin-top: 0; }
+form.editar .error { margin-top: 0; }
+
+/* ---------- prioridad ---------- */
+.prioridad { border: 0; margin: 18px 0 0; padding: 0; min-width: 0; }
+.prioridad legend { padding: 0; margin-bottom: 8px; font-weight: 500; font-size: 14.5px; }
+.opciones-prioridad { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; }
+.prioridad .op { position: relative; display: grid; }
+.prioridad .op input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.prioridad .op span {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 6px 5px; border-radius: 14px;
+  border: 2px solid var(--linea); background: #fff;
+  font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--suave); text-align: center;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.prioridad .op span::before {
+  content: ''; width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--punto);
+}
+.prioridad .op.urgente { --punto: #C93A2B; --tono: #FBE4E1; --tinta: #7E1F15; }
+.prioridad .op.normal  { --punto: #C98F00; --tono: #FBEFC9; --tinta: #6B4A00; }
+.prioridad .op.espera  { --punto: #84927E; --tono: #E6ECE2; --tinta: #34412F; }
+.prioridad .op input:checked + span { background: var(--tono); border-color: var(--punto); color: var(--tinta); }
+.prioridad .op input:focus-visible + span { outline: 3px solid var(--lima); outline-offset: 2px; }
+.prioridad .ayuda { margin-top: 8px; font-size: 13px; line-height: 1.4; color: var(--suave); }
+
+.etiquetas { display: flex; gap: 6px; flex-wrap: wrap; }
+.prio {
+  display: inline-block; margin-top: 6px;
+  font-size: 12.5px; font-weight: 500; line-height: 1;
+  padding: 6px 10px; border-radius: 999px;
+}
+.prio.urgente { background: #FBE4E1; color: #7E1F15; }
+.prio.normal  { background: #FBEFC9; color: #6B4A00; }
+.prio.espera  { background: #E6ECE2; color: #34412F; }
+.etiqueta.comento { background: #DDEBFA; color: #1D3E6E; }
+
+/* ---------- inicio: atajo y cómo funciona ---------- */
+.atajo {
+  display: flex; align-items: center; gap: 14px;
+  margin: 20px 16px 0; padding: 16px 14px 16px 18px;
+  background: var(--lima-suave); color: var(--bosque);
+  border: 2px solid var(--lima); border-radius: var(--radio); text-decoration: none;
+}
+.atajo > svg.icono:first-child { width: 30px; height: 30px; }
+.atajo span { flex: 1; font-size: 14px; line-height: 1.4; }
+.atajo b { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; margin-bottom: 2px; }
+.pasos.como {
+  background: var(--papel); border-radius: var(--radio);
+  padding: 20px 18px; gap: 18px; font-size: 15px; line-height: 1.45; color: var(--suave);
+}
+.pasos.como b { font-weight: 600; color: var(--texto); }
+
+/* ---------- elegir qué grabamos ---------- */
+.opciones { list-style: none; margin: 20px 16px 0; padding: 0; display: grid; gap: 12px; }
+.opcion {
+  background: var(--papel); border-radius: var(--radio);
+  border: 2px solid transparent; transition: border-color .15s ease;
+}
+.opcion:has(input:checked) { border-color: var(--accion); }
+.opcion label {
+  position: relative; display: flex; gap: 14px; align-items: flex-start;
+  padding: 16px 16px 4px; cursor: pointer;
+}
+.opcion input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.opcion .tilde {
+  width: 32px; height: 32px; flex: none; border-radius: 10px;
+  border: 2px solid #8FA787; background: #fff; color: transparent;
+  display: grid; place-items: center;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.opcion .tilde svg.icono { width: 21px; height: 21px; stroke-width: 3; }
+.opcion input:checked + .tilde { background: var(--accion); border-color: var(--accion); color: #fff; }
+.opcion input:focus-visible + .tilde { outline: 3px solid var(--lima); outline-offset: 2px; }
+.opcion .cuerpo { flex: 1; min-width: 0; }
+.opcion .nombre { display: block; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.opcion .dato { display: block; margin-top: 4px; font-size: 14px; color: var(--suave); }
+.opcion .ver {
+  display: flex; align-items: center; gap: 2px; width: fit-content;
+  min-height: 46px; margin-left: 56px; padding: 6px 8px; border-radius: 999px;
+  font-size: 14.5px; font-weight: 500; text-decoration: none;
+}
+.opcion .ver svg.icono { width: 18px; height: 18px; }
+
+.pedido {
+  position: fixed; z-index: 9;
+  left: 50%; translate: -50% 0;
+  bottom: calc(var(--barra-alto) + 10px + env(safe-area-inset-bottom));
+  width: min(496px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 8px 8px 20px;
+  background: var(--bosque); color: #fff; border-radius: 999px;
+  box-shadow: 0 12px 28px -12px rgb(0 0 0 / .45);
+  animation: subir .35s cubic-bezier(.16,1,.3,1);
+}
+.pedido > span { display: grid; justify-items: center; font-size: 12px; line-height: 1.15; color: #CFE3C8; }
+.pedido > span b { font-size: 22px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.pedido .boton.principal { background: var(--lima); color: var(--bosque); }
+.pedido .boton.principal:hover { background: #8FD32F; }
+.pantalla.con-pedido { padding-bottom: calc(var(--barra-alto) + 116px + env(safe-area-inset-bottom)); }
+
+.mensaje-previo {
+  margin-top: 22px; padding: 16px 18px;
+  background: #DCF8C6; color: var(--texto);
+  border-radius: 18px 18px 4px 18px;
+  white-space: pre-line; font-size: 15.5px; line-height: 1.45; overflow-wrap: anywhere;
+  box-shadow: var(--sombra);
+}
+a.texto-boton { display: inline-flex; align-items: center; }
+
+/* ---------- comentarios ---------- */
+.charla { margin-top: 28px; padding: 20px 16px; background: var(--papel); border-radius: var(--radio); }
+.charla:empty { display: none; }
+.ficha .charla { margin-top: 26px; padding: 22px 0 0; border-top: 1px solid var(--linea); border-radius: 0; }
+.charla h3 { font-size: 18px; font-weight: 600; }
+.charla .bajada { margin-top: 4px; font-size: 14px; color: var(--suave); line-height: 1.45; }
+.mensajes { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.mensajes li { display: grid; gap: 3px; max-width: 88%; min-width: 0; }
+.mensajes li.mio { justify-self: end; justify-items: end; }
+.mensajes li.suyo { justify-self: start; justify-items: start; }
+.mensajes .quien { font-size: 12px; color: var(--suave); padding: 0 6px; }
+.mensajes p {
+  padding: 10px 14px; border-radius: 18px; max-width: 100%;
+  font-size: 15.5px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line;
+}
+.mensajes .mio p { background: var(--lima-suave); border-bottom-right-radius: 6px; }
+.mensajes .suyo p { background: var(--fondo); border-bottom-left-radius: 6px; }
+.mensajes .quitar {
+  background: none; border: 0; padding: 6px; min-height: 34px; border-radius: 999px;
+  font-size: 12.5px; color: var(--suave); text-decoration: underline; cursor: pointer;
+}
+form.comentar, .ficha form.comentar { display: grid; gap: 10px; margin-top: 14px; }
+form.comentar textarea.campo, .ficha form.comentar textarea.campo { min-height: 88px; font-size: 16px; }
+form.comentar .fila { margin-top: 0; }
+form.comentar .error { margin-top: 0; }
+
+/* ---------- panel: etapas y ajustes ---------- */
+.equipo h3.sub b { font-weight: 500; color: var(--suave); margin-left: 4px; }
+.equipo .nota a { color: inherit; font-weight: 600; }
+.ficha .referencia { margin-top: 10px; font-size: 14px; overflow-wrap: anywhere; }
+.ficha .explica { margin-top: 8px; font-size: 15px; color: var(--suave); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
